@@ -1,59 +1,61 @@
-# 国标麻将 · 切牌实验室（GitHub Pages 版）
+# 国标麻将 · 切牌实验室
 
-纯静态网站。和牌、听牌、切牌及偶然条件算番在浏览器本地完成，使用 Web Worker，不依赖 ChatGPT、Plus、Sites、服务器接口或在线 CDN。保留原网站的三种模式、牌图、手牌本地保存及 JSON 结果导出。
+支持和牌算番、听牌查询与切牌分析的国标麻将工具。
 
-## 最简单的发布方法（不用安装 Node.js）
+**[在线使用](https://bilibilitdasc.github.io/gpt-mcr-calculator/)**
 
-1. 登录 GitHub，创建一个 Public 仓库，例如 `matrix-mcr`。可以勾选创建 README，以便生成 main 分支。
-2. 在电脑上解压本压缩包。进入 `matrix-mcr-github-pages` 文件夹。
-3. 仓库中选择 **Add file → Upload files**，将文件夹里面的全部内容拖入上传区域。必须保留 `docs`、`src`、`scripts` 的目录结构；不要直接上传 ZIP，也不要把外层 `matrix-mcr-github-pages` 文件夹整个嵌套上传。点击 **Commit changes**。
-4. 打开仓库 **Settings → Pages**。
-5. **Build and deployment → Source** 选择 **Deploy from a branch**。
-6. **Branch** 选择 `main`，文件夹选择 **`/docs`**，点击 **Save**。
-7. 等 GitHub 部署完成，在同一页面查看 **Visit site** 链接。普通项目仓库网址一般为 `https://你的用户名.github.io/matrix-mcr/`，以 GitHub 显示的链接为准。
+## 功能
 
-`docs/index.html` 已经可以直接发布，无需先构建。资源均使用相对路径，兼容仓库子目录、用户主页和自定义域名。GitHub 的发布队列可能需要几分钟；失败时查看仓库 Actions 中的 Pages 构建记录。
+- **和牌**：指定和牌张，查看自摸、点和及各项偶然条件下的番数与番种。
+- **听牌**：枚举和牌张，显示剩余枚数及不同条件下的算番结果。
+- **切牌**：比较每种切牌后的听牌情况，只显示能够听牌的方案。
+- 支持吃、碰、明杠、暗杠，以及圈风、门风、花牌和其他已见牌。
+- 点击切牌可进入听牌分析，点击和牌张可进入和牌分析。
+- 支持手牌本地保存和分析结果 JSON 导出。
 
-### 只想上传网页文件
+所有计算均在浏览器本地完成，手牌不上传服务器。
 
-也可以只把 `docs` 里面的全部内容放到仓库根目录（让根目录直接出现 `index.html`、`app.js`、`worker.js`、`style.css`、`tiles` 等），然后在 Pages 中选择 `main` + `/(root)`。此方式能运行，但仓库中不会保留未打包的源码；建议采用上面的完整上传方法。
+## 使用说明
 
-## 日后修改和重新构建
+1. 选择和牌、听牌或切牌模式。
+2. 点击麻将牌录入手牌，或使用简写录入，例如 `123m123p123789sEE`。
+3. 按需添加副露、已见牌和其他条件。
+4. 点击分析，查看结果。
 
-需要 Node.js 22 或更新版本。在项目根目录运行：
+简写中，`m` / `p` / `s` 分别表示万、筒、条；
+`E S W N C F P` 分别表示东、南、西、北、中、发、白。
 
-```sh
-npm ci
-npm run build
-npm test
-node scripts/check-fixtures.mjs
-```
+## 计算口径
 
-- `src/app.js`：交互逻辑；`src/core.js`：分析逻辑；`src/worker.js`：后台计算。
-- `docs/index.html`、`docs/style.css`：页面及样式；`docs/tiles`：牌图。
-- `npm run build` 会对算番库应用已有修复，并更新 `docs/app.js`、`docs/worker.js`。保留 HTML、CSS 和牌图。
-- 修改后，将变更提交到 main，GitHub Pages 会自动更新。
+- 8 番起和不含花牌；不足 8 番的结果仍会显示。
+- 偶然条件分别重新算番，不直接叠加番数。
+- 杠上开花仅在和牌模式中开放，且要求已录入杠。
+- 剩余枚数是根据已知牌计算的未知枚数上界，不等于实际牌墙余量。
+- 不计算向听数，也不提供防守或最优切牌策略建议。
+- 尚未对全部国标规则争议口径作穷尽验证，结果仅供参考。
 
-## 本地查看
+## 开发与验证
 
-不要直接双击 index.html；Web Worker 需要通过 HTTP(S) 访问。有 Python 3 时，在项目根目录运行：
+使用 JavaScript 和 Web Worker 实现，通过 GitHub Pages 静态部署。
 
-```sh
-python3 -m http.server 8000
-```
+安装依赖、构建并运行测试：
 
-然后打开 `http://localhost:8000/docs/`。
+    npm ci
+    npm run build
+    npm test
+    node scripts/check-fixtures.mjs
 
-## 以后绑定自己的域名
+已通过 13 项应用回归测试及 6,785 例独立参考总番对照。
+更多实现及验证细节见 [TECHNICAL.md](TECHNICAL.md)。
 
-先让 github.io 地址正常运行，再在仓库 Settings → Pages → Custom domain 中填写已购买的域名，按 GitHub 文档配置域名商的 DNS，验证成功后启用 Enforce HTTPS。无需修改算番代码。
+## 致谢与第三方许可
 
-官方操作说明：
-- https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
-- https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site
+- 算番核心：[gb-mahjong-js](https://github.com/tziakcha-stats/gb-mahjong-js)，MIT 许可。
+- 上游算番库：[GB-Mahjong](https://github.com/zheng-fan/GB-Mahjong)，MIT 许可。
+- 麻将牌图：[FluffyStuff / riichi-mahjong-tiles](https://github.com/FluffyStuff/riichi-mahjong-tiles)，CC0。
+- 独立验证参考：[Chinese-Standard-Mahjong](https://github.com/ailab-pku/Chinese-Standard-Mahjong)。
 
-## 数据和许可
+算番库许可全文见 [ENGINE-LICENSE.txt](docs/ENGINE-LICENSE.txt)，
+牌图许可见 [LICENSE.md](docs/tiles/LICENSE.md)。
 
-手牌保存在当前浏览器、当前域名的 localStorage 中。迁移到 github.io 或新域名后，旧域名下保存的手牌不会自动转移，需要重新录入。原 Sites 网站不受这个导出包影响。
-
-保留算番库 MIT 许可 `docs/ENGINE-LICENSE.txt` 和麻将牌图 CC0 说明 `docs/tiles/LICENSE.md`。具体计算口径、已有补丁和独立对照说明见 `TECHNICAL.md`。迁移不改变算番规则，也不代表对全部国标争议口径重新完成了穷尽验证。
+本项目借助 ChatGPT 辅助开发。
