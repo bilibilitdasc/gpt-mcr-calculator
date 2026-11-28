@@ -1,0 +1,2 @@
+import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';import api from 'gb-mahjong-js/lib/api/index.js';
+const fixtures=JSON.parse(readFileSync(new URL('./reference-fixture.json',import.meta.url),'utf8'));for(const f of fixtures){const [hand,flags,round,seat,flowers]=f.input.split(' '),n=+flags;const dsl=hand+'|'+'ESWN'[+round]+'ESWN'[+seat]+`${n&1?1:0}${n&2?1:0}${n&8?1:0}${n&4?1:0}`+'|'+flowers;assert.equal(api.countFan(dsl).totalFan,+f.reference.split('|')[0],f.input);}console.log(`${fixtures.length} independent C++ reference totals matched.`);
